@@ -1,9 +1,9 @@
-class DSU {
-    vector<int> parent, size_;
+struct DSU {
+    vector<int> parent, size;
     int components;
 
 public:
-    DSU(int n) : parent(n), size_(n, 1), components(n) {
+    DSU(int n) : parent(n), size(n, 1), components(n) {
         iota(parent.begin(), parent.end(), 0);
     }
 
@@ -16,15 +16,15 @@ public:
     bool unite(int x, int y) {
         int px = find(x), py = find(y);
         if (px == py) return false;
-        if (size_[px] < size_[py]) swap(px, py);
+        if (size[px] < size[py]) swap(px, py);
         parent[py] = px;
-        size_[px] += size_[py];
+        size[px] += size[py];
         --components;
         return true;
     }
 
     bool connected(int x, int y) { return find(x) == find(y); }
-    int getSize(int x) { return size_[find(x)]; }
+    int getSize(int x) { return size[find(x)]; }
     int countComponents() { return components; }
 };
 
