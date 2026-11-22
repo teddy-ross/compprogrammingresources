@@ -1,18 +1,49 @@
-// String trie + optional Aho-Corasick.
-//
-//   StringTrie t(totalLen);           // reserve is optional
-//   int id = t.add("abc");            // returns end node; add(s, -1) erases (s must be present)
-//   t.contains("abc"); t.countPrefix("ab");
-//
-// Aho-Corasick: insert all patterns, then call build(). After build():
-//   - nxt[u][c] is the full automaton transition (missing edges filled via failure links),
-//     so DON'T insert / walk / contains / countPrefix afterwards.
-//   - out[u] = number of patterns (with multiplicity) that end at u or any suffix-link ancestor.
-//     "Avoid all patterns" DP: state u is bad iff out[u] > 0.
-//   - totalMatches(text): total pattern occurrences in text.
-//   - hitsPerNode(text)[endNode]: occurrences of the pattern ending at endNode.
-#include <bits/stdc++.h>
+#include <iostream>
+#include <string>
+#include <vector>
 using namespace std;
+
+struct Node {
+    int child[26] = {};    // child[c]: where the child for letter c is, or 0 for none
+    bool end = false;      // true when a stored word ends here
+};
+
+class Trie {
+    vector<Node> nodes = {Node()};    // nodes[0] is the root
+
+    int find(const string& prefix) {  // the node that spells prefix, or -1
+        int v = 0;
+        for (char letter : prefix) {
+            v = nodes[v].child[letter - 'a'];
+            if (v == 0) return -1;
+        }
+        return v;
+    }
+
+public:
+    void insert(const string& word) {
+        int v = 0;
+        for (char letter : word) {
+            int c = letter - 'a';
+            if (nodes[v].child[c] == 0) {
+                nodes[v].child[c] = nodes.size();    // the new node goes at the end
+                nodes.push_back(Node());
+            }
+            v = nodes[v].child[c];
+        }
+        nodes[v].end = true;
+    }
+
+    bool search(const string& word) {
+        int v = find(word);
+        return v != -1 && nodes[v].end;
+    }
+
+    bool startsWith(const string& prefix) {
+        return find(prefix) != -1;
+    }
+};
+
 
 struct StringTrie {
     static constexpr int A = 26;
